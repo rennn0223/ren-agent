@@ -1,6 +1,8 @@
+English | [繁體中文](README.zh-TW.md)
+
 # 🐾 ren-agent
 
-> 車載專用 AI Agent — 基於 Ollama + Textual 的本地 TUI 智能助理
+> An in-vehicle AI agent — a local TUI assistant built on Ollama + Textual
 
 ```
 ██████╗ ███████╗███╗   ██╗      █████╗  ██████╗ ███████╗███╗   ██╗████████╗
@@ -13,190 +15,190 @@
 
 ***
 
-## ✨ 功能特色
+## ✨ Features
 
-- 🤖 **本地 LLM**：透過 Ollama 串接，無需雲端、保護隱私（預設 `qwen3.6:35b`）
-- 🖥️ **Claude Code 風 TUI**：圓角邊框、橘色 focus、spinner、自動置中 welcome panel
-- 🛡️ **安全層**：arm/disarm 安全閂（預設上鎖）、`Ctrl+X` 緊急停止、速度夾限、移動限時 watchdog、關閉 fail-safe、萬用發佈人工批准閘門
-- 🚗 **車輛控制**：`/drive forward|back|left|right|stop` 直接發 `geometry_msgs/Twist` 到 `/cmd_vel`
-- 📍 **座標導航**：`/goto 應科大樓` 從 `locations.yaml` 查 `{x, y}` JSON 發給 Isaac Sim
-- 📡 **ROS2 整合（rclpy）**：單例 Node + executor，`/ros topics|echo|type|pub` 自動推斷訊息型別
-- 🛠️ **Ollama Tool Calling**：LLM 看懂自然語言「往前走」「帶我去機械系館」自己呼叫工具
-- 🔌 **Skills / Commands 架構**：TUI 只管 UI，能力邏輯拆到 registry 與 skills 模組
-- 🚀 **一鍵啟動**：可透過 `renagent connect` 自動載入 ROS2 環境並開啟 TUI
+- 🤖 **Local LLM**: connects through Ollama — no cloud, privacy-preserving (default `qwen3.6:35b`)
+- 🖥️ **Claude Code-style TUI**: rounded borders, orange focus, spinner, auto-centered welcome panel
+- 🛡️ **Safety layer**: arm/disarm safety latch (locked by default), `Ctrl+X` emergency stop, speed clamping, drive-time watchdog, fail-safe on close, human approval gate for generic publishing
+- 🚗 **Vehicle control**: `/drive forward|back|left|right|stop` publishes `geometry_msgs/Twist` directly to `/cmd_vel`
+- 📍 **Coordinate navigation**: `/goto 應科大樓` (a campus building name) looks up `{x, y}` in `locations.yaml` and sends it to Isaac Sim as JSON
+- 📡 **ROS 2 integration (rclpy)**: singleton node + executor; `/ros topics|echo|type|pub` with automatic message-type inference
+- 🛠️ **Ollama tool calling**: the LLM understands natural language such as "move forward" or "take me to the Mechanical Engineering building" and calls tools itself
+- 🔌 **Skills / Commands architecture**: the TUI handles only the UI; capability logic lives in the registry and skill modules
+- 🚀 **One-command start**: `renagent connect` loads the ROS 2 environment and opens the TUI
 
 ***
 
-## 📋 系統需求
+## 📋 Requirements
 
-| 需求 | 版本 |
+| Requirement | Version |
 |---|---|
 | Python | 3.12+ |
-| uv | 最新版 |
-| Ollama | 最新版 |
-| OS | Linux / macOS（推薦） |
-| ROS2 | Jazzy/相容版本（若需 ROS2 功能） |
+| uv | Latest |
+| Ollama | Latest |
+| OS | Linux / macOS (recommended) |
+| ROS 2 | Jazzy or compatible (for ROS 2 features) |
 
 ***
 
-## 🚀 安裝步驟
+## 🚀 Installation
 
-### 1. 安裝 uv
+### 1. Install uv
 
 ```bash
 curl -LsSf https://astral.sh/uv/install.sh | sh
-source $HOME/.cargo/env   # 或重新開啟 terminal
+source $HOME/.cargo/env   # or reopen the terminal
 ```
 
-### 2. 安裝 Ollama 並拉取模型
+### 2. Install Ollama and pull a model
 
 ```bash
 curl -fsSL https://ollama.com/install.sh | sh
 
-# 啟動 Ollama 服務
+# Start the Ollama service
 ollama serve &
 
-# 拉取你想用的模型（擇一）
+# Pull the model you want (pick one)
 ollama pull qwen2.5:7b
 ollama pull llama3.2
 ollama pull qwen3:8b
 ```
 
-### 3. Clone 專案
+### 3. Clone the project
 
 ```bash
 git clone https://github.com/rennn0223/ren-agent.git
 cd ren-agent
 ```
 
-### 4. 安裝專案依賴
+### 4. Install dependencies
 
 ```bash
 uv sync --dev
 ```
 
-uv 會自動建立 `.venv` 並安裝依賴，不需要手動 `pip install`。
+uv creates `.venv` and installs the dependencies automatically; no manual `pip install` is needed.
 
-### 5. 啟動 TUI
+### 5. Start the TUI
 
-#### 方式 A：直接啟動
+#### Option A: start directly
 
 ```bash
 uv run python -m ren_agent.tui.main
 ```
 
-#### 方式 B：用 CLI 啟動
+#### Option B: start through the CLI
 
 ```bash
 uv run ren-agent tui
 ```
 
-或指定模型與 Ollama 位址：
+Or specify the model and Ollama address:
 
 ```bash
 uv run ren-agent tui --model qwen3:8b --host http://localhost:11434
 ```
 
-#### 方式 C：一鍵啟動（推薦）
+#### Option C: one-command start (recommended)
 
-先建立 `renagent` 啟動腳本並加入 PATH，之後可直接：
+Create the `renagent` launcher script and add it to your PATH, then simply run:
 
 ```bash
 renagent connect
 ```
 
-這個指令會：
+This command:
 
-- source ROS2 環境
-- 進入 `ren-agent` 專案目錄
-- 以 uv 啟動 TUI
-
-***
-
-## 🎮 使用方式
-
-啟動後，直接在輸入框打字並按 `Enter` 即可與模型對話。
-
-### 斜線指令
-
-| 指令 | 功能 |
-|---|---|
-| `/help` | 顯示所有可用指令 |
-| `/clear` | 清空對話記錄與 AI 歷史 |
-| `/model <名稱>` | 切換模型，例如 `/model qwen3:8b` |
-| `/ros topics` | 列出目前 ROS2 topics |
-| `/ros echo <topic>` | 單次讀取指定 topic |
-| `/ros type <topic>` | 顯示 topic 的訊息型別與欄位 |
-| `/ros pub <topic> <json>` | 萬用發佈：手打直送（自動推斷型別）；**LLM 觸發則需先 `/approve`** |
-| `/approve` / `/reject` | 批准 / 取消待處理的高風險動作（如 LLM 觸發的萬用發佈） |
-| `/arm` / `/disarm` | 解鎖 / 上鎖車輛（移動類指令須先 `/arm`） |
-| `/estop`（alias `/stop`） | 緊急停止：立即送 0 速度並上鎖 |
-| `/drive forward\|back\|left\|right\|stop [speed] [duration]` | 控制車子（速度夾限、移動限時、須先 `/arm`） |
-| `/goto <地名>` / `/goto list` | 從 `locations.yaml` 取座標送 JSON 給 Isaac Sim（須先 `/arm`） |
-| `/route <起點> <終點>` | 規劃路線、發 `go_agent_route`、印出座標（須先 `/arm`） |
-| `/domain <id> [rmw]` | 動態切換 `ROS_DOMAIN_ID` / RMW |
-| `/agent [cmd]` | 發指令到 `/ai_agent/command`，預設 `go_agent_route`（須先 `/arm`） |
-| `/bye` | 結束並關閉 ren-agent |
-
-### 鍵盤快捷鍵
-
-| 快捷鍵 | 功能 |
-|---|---|
-| `Enter` | 送出訊息 |
-| `Tab` | 補全目前 Slash 指令 |
-| `↑ / ↓` | SlashMenu 選取 / 輸入 history |
-| `Ctrl+X` | 🛑 緊急停止 E-STOP（立即停車並上鎖） |
-| `Ctrl+L` | 清空對話 |
-| `Ctrl+N` | 新對話 |
-| `Ctrl+C` | 強制離開 |
+- sources the ROS 2 environment
+- enters the `ren-agent` project directory
+- starts the TUI with uv
 
 ***
 
-## 🛠️ 開發指令
+## 🎮 Usage
+
+After launch, type in the input box and press `Enter` to chat with the model.
+
+### Slash commands
+
+| Command | Description |
+|---|---|
+| `/help` | Show all available commands |
+| `/clear` | Clear the chat log and AI history |
+| `/model <name>` | Switch model, e.g. `/model qwen3:8b` |
+| `/ros topics` | List current ROS 2 topics |
+| `/ros echo <topic>` | Read one message from a topic |
+| `/ros type <topic>` | Show a topic's message type and fields |
+| `/ros pub <topic> <json>` | Generic publish: sent directly when typed by hand (type inferred); **requires `/approve` first when triggered by the LLM** |
+| `/approve` / `/reject` | Approve / cancel a pending high-risk action (such as an LLM-triggered generic publish) |
+| `/arm` / `/disarm` | Unlock / lock the vehicle (motion commands require `/arm` first) |
+| `/estop` (alias `/stop`) | Emergency stop: immediately sends zero velocity and locks |
+| `/drive forward\|back\|left\|right\|stop [speed] [duration]` | Drive the car (speed clamped, time-limited, requires `/arm`) |
+| `/goto <place>` / `/goto list` | Look up coordinates in `locations.yaml` and send JSON to Isaac Sim (requires `/arm`) |
+| `/route <start> <end>` | Plan a route, send `go_agent_route` and print the coordinates (requires `/arm`) |
+| `/domain <id> [rmw]` | Switch `ROS_DOMAIN_ID` / RMW at runtime |
+| `/agent [cmd]` | Send a command to `/ai_agent/command`; defaults to `go_agent_route` (requires `/arm`) |
+| `/bye` | Quit ren-agent |
+
+### Keyboard shortcuts
+
+| Shortcut | Action |
+|---|---|
+| `Enter` | Send message |
+| `Tab` | Complete the current slash command |
+| `↑ / ↓` | Select in the slash menu / input history |
+| `Ctrl+X` | 🛑 Emergency stop (stop immediately and lock) |
+| `Ctrl+L` | Clear chat |
+| `Ctrl+N` | New chat |
+| `Ctrl+C` | Force quit |
+
+***
+
+## 🛠️ Development commands
 
 ```bash
-# 程式碼檢查
+# Lint
 uv run ruff check src tests
 
-# 型別檢查
+# Type check
 uv run mypy src
 
-# 執行測試
+# Run tests
 uv run pytest -q
 
-# 同時跑全部（建議每次 commit 前執行）
+# Run everything (recommended before every commit)
 uv run ruff check src tests && uv run mypy src && uv run pytest -q
 ```
 
 ***
 
-## 📁 專案結構
+## 📁 Project structure
 
 ```text
 ren-agent/
 ├── src/ren_agent/
-│   ├── __main__.py              # CLI 入口（typer）
+│   ├── __main__.py              # CLI entry point (typer)
 │   ├── core/
 │   │   ├── commands.py          # Slash command registry
-│   │   ├── config.py            # Pydantic 設定（含 ROS2 topic 名稱）
-│   │   ├── logger.py            # Loguru 結構化日誌
-│   │   ├── ollama_client.py     # Async Ollama 串流 + tool calling 迴圈
-│   │   └── skills.py            # Skill registry（含 tool_schema）
+│   │   ├── config.py            # Pydantic settings (incl. ROS 2 topic names)
+│   │   ├── logger.py            # Loguru structured logging
+│   │   ├── ollama_client.py     # Async Ollama streaming + tool-calling loop
+│   │   └── skills.py            # Skill registry (incl. tool_schema)
 │   ├── tools/
-│   │   ├── ros2_node.py         # rclpy 單例 Node + executor thread
+│   │   ├── ros2_node.py         # rclpy singleton node + executor thread
 │   │   ├── ros2_skills.py       # topic list / echo / type / publish
-│   │   ├── drive.py             # /drive：發 Twist 到 /cmd_vel
-│   │   └── goto.py              # /goto：地名→JSON 給 Isaac Sim
+│   │   ├── drive.py             # /drive: publish Twist to /cmd_vel
+│   │   └── goto.py              # /goto: place name → JSON for Isaac Sim
 │   ├── data/
-│   │   └── locations.yaml       # 校園地點座標表
+│   │   └── locations.yaml       # Campus location coordinates
 │   └── tui/
-│       ├── app.py               # Textual TUI 主介面
-│       └── main.py              # python -m 啟動入口
+│       ├── app.py               # Textual TUI main interface
+│       └── main.py              # python -m entry point
 ├── scripts/
-│   └── renagent                 # 一鍵 connect 啟動腳本
+│   └── renagent                 # One-command connect launcher
 ├── tests/                       # commands / config / ollama agent
-├── ROADMAP.md                   # 開發路線圖（安全優先 → v1.0.0）
-├── MATURITY.md                  # 專案成熟度自評表（可打勾）
+├── ROADMAP.md                   # Roadmap (safety first → v1.0.0)
+├── MATURITY.md                  # Project maturity self-assessment (checklist)
 ├── CHANGELOG.md
 ├── README.md
 └── pyproject.toml
@@ -204,55 +206,55 @@ ren-agent/
 
 ***
 
-## 🗺️ 開發路線圖
+## 🗺️ Roadmap
 
-詳見 [ROADMAP.md](./ROADMAP.md)；專案成熟度自評見 [MATURITY.md](./MATURITY.md)。
-自 v0.4.0 起依**安全優先**順序推進（安全 > 可靠 > 可測試 > 模塊化 > 可維護 > 好用）。
+See [ROADMAP.md](./ROADMAP.md); the maturity self-assessment is in [MATURITY.md](./MATURITY.md) (both in Traditional Chinese).
+Since v0.4.0, work follows a **safety-first** order (safety > reliability > testability > modularity > maintainability > usability).
 
-| 版本 | 狀態 | 主要內容 |
+| Version | Status | Highlights |
 |---|---|---|
-| v0.1.0 | ✅ 完成 | TUI 基礎框架 + Ollama 對話 |
-| v0.2.0 | ✅ 完成 | ROS2 topic 整合 + 錯誤提示 |
-| v0.3.0 | ✅ 完成 | Skills / Commands 架構、一鍵啟動 |
-| v0.3.1 | ✅ 完成 | rclpy 化、`/drive` `/goto`、Ollama tool calling、Claude Code 風 TUI |
-| v0.3.2 | ✅ 完成 | `/route` 路線規劃、`/domain` 動態切換、`/agent` 指令、Markdown 渲染、置中 welcome |
-| v0.3.3 | ✅ 完成 | 成熟度自評表（MATURITY.md）、安全優先 ROADMAP 重規劃、安全須知 |
-| v0.4.0 | ✅ 完成 | **安全層**：arm/disarm 安全閂、E-stop、速度夾限、移動限時 watchdog、關閉 fail-safe |
-| v0.4.1 | ✅ 完成 | TUI：Welcome 面板改版（Claude Code 風）、Slash 選單可捲動 |
-| v0.4.2 | ✅ 完成 | 萬用發佈人工批准閘門（批准卡片按鈕 + `/approve`、`/reject`）、Slash 選單常用置頂、`/drive` 自動停防 GC 與可取消 |
-| v0.5.0 | 📡 規劃中 | 可靠性 + 可觀測性 + Isaac Sim SIL（狀態機、動作回報、audit trail、`/odom`） |
-| v0.6.0 | 🔐 規劃中 | Security、部署、CI/CD（存取控制、網路隔離、GitHub Actions） |
-| v0.7.0 | 🚗 規劃中 | 多車協調、SLAM hook、telemetry |
-| v1.0.0 | 🏁 目標 | 可上線：安全全綠 + SIL/實車驗證 + Security + CI/CD + 文件齊備 |
+| v0.1.0 | ✅ Done | TUI foundation + Ollama chat |
+| v0.2.0 | ✅ Done | ROS 2 topic integration + error hints |
+| v0.3.0 | ✅ Done | Skills / Commands architecture, one-command start |
+| v0.3.1 | ✅ Done | Move to rclpy, `/drive` `/goto`, Ollama tool calling, Claude Code-style TUI |
+| v0.3.2 | ✅ Done | `/route` planning, `/domain` switching, `/agent` command, Markdown rendering, centered welcome |
+| v0.3.3 | ✅ Done | Maturity self-assessment (MATURITY.md), safety-first ROADMAP re-plan, safety notice |
+| v0.4.0 | ✅ Done | **Safety layer**: arm/disarm latch, E-stop, speed clamping, drive-time watchdog, fail-safe on close |
+| v0.4.1 | ✅ Done | TUI: redesigned welcome panel (Claude Code style), scrollable slash menu |
+| v0.4.2 | ✅ Done | Human approval gate for generic publishing (approval card buttons + `/approve`, `/reject`), frequently used slash commands pinned, `/drive` auto-stop protected from GC and cancellable |
+| v0.5.0 | 📡 Planned | Reliability + observability + Isaac Sim SIL (state machine, action feedback, audit trail, `/odom`) |
+| v0.6.0 | 🔐 Planned | Security, deployment, CI/CD (access control, network isolation, GitHub Actions) |
+| v0.7.0 | 🚗 Planned | Multi-vehicle coordination, SLAM hook, telemetry |
+| v1.0.0 | 🏁 Goal | Production-ready: all safety items green + SIL/real-vehicle validation + security + CI/CD + complete docs |
 
-> ⚠️ **安全須知**：v0.4.0 已加入安全層（arm/disarm 安全閂、E-stop、速度夾限、
-> 移動限時 watchdog、關閉 fail-safe）。車輛**預設上鎖**，須 `/arm` 才能移動，
-> `Ctrl+X` 為緊急停止。但尚未經實體車驗證、也還沒有 geofence / 定位,
-> **仍請優先在模擬器或無人安全環境使用。** 詳見 [MATURITY.md](./MATURITY.md)。
+> ⚠️ **Safety notice**: v0.4.0 added the safety layer (arm/disarm latch, E-stop, speed clamping,
+> drive-time watchdog, fail-safe on close). The vehicle is **locked by default** and needs `/arm` to move;
+> `Ctrl+X` is the emergency stop. However, it has not been validated on a physical vehicle and has no geofence / localization yet,
+> so **please use it in a simulator or a safe, unoccupied environment first.** See [MATURITY.md](./MATURITY.md).
 
 ***
 
-## 🤝 協作開發
+## 🤝 Contributing
 
-以 `master` 為主線，功能先在 feature branch 開發，成熟後開 PR 合併。
+`master` is the main line. Features are developed on feature branches and merged by PR once mature.
 
 ```text
 feature/xxx  ->  master
 ```
 
-建議流程：
+Suggested flow:
 
-1. 從 `master` 開 `feature/你的功能`
-2. 在 feature branch 開發與自測
-3. 功能成熟後再開 Pull Request → `master`
-4. CI 通過後 merge
-5. 達到里程碑時打 tag / release
+1. Branch `feature/your-feature` from `master`
+2. Develop and self-test on the feature branch
+3. When the feature is mature, open a Pull Request → `master`
+4. Merge after CI passes
+5. Tag / release at milestones
 
 ***
 
-## 📜 授權
+## 📜 License
 
-MIT License — 詳見 [LICENSE](./LICENSE)
+MIT License — see [LICENSE](./LICENSE)
 
 ***
 
